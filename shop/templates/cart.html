@@ -1,0 +1,28 @@
+{%extends 'base.html'%}
+{%load static%}
+{%block title%}Корзина {%endblock%}
+{%block content%}
+{%for item in items%}
+    <div class="main-card {{item.si.product.bg_class}} sub-bg">
+        <div><img class="product-pic" src="{%if item.si.product.image%}{%static item.si.product.image%}{%else%}{%static "picture.png"%}{%endif%}"></div>
+        <div class="product-info">
+            <div class="product-title"><a href="{%url 'product-detail' item.si.product.pk%}"> {{item.si.product.factory}} | {{item.si.product.name}}</a></div>
+            <div>Категория: {{item.si.product.category}}</div>
+            <div>Количество: {{item.si.product.quantity}}</div>
+            <div>Состав: {{item.si.product.material}}</div>
+            <div>Тип товара: {{item.si.product.variant}}</div>
+        </div>
+        <div>
+            <div><b>Цена: {{item.sum}}</b></div>
+            <div><b>Колв-во в корзине: {{item.count}}</b></div>
+        </div>
+    </div>
+{%empty%}
+    <div class="low-stock">корзина пуста</div>
+{%endfor%}
+<b>Сумма: {{total}}</b>
+{%if items%}
+    <form method="post" action="{% url 'confirm'%}">{%csrf_token%}<button type="submit" class="accent">Подтвердить</button></form>
+    <form method="post" action="{% url 'cancel'%}">{%csrf_token%}<button type="submit" class="accent">Отменить</button></form>
+{%endif%}
+{%endblock%}

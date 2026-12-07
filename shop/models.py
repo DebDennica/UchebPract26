@@ -1,5 +1,5 @@
 from django.db import models
-
+from datetime import date, timedelta
 
 class Category(models.Model):
     category = models.TextField(blank=True, null=True)
@@ -102,6 +102,39 @@ class Product(models.Model):
 
     def __str__(self):
         return self.name
+
+
+    @property
+    def count(self):
+        count = 0
+        for si in self.stockitem_set.all():
+            count += si.quantity_for_order
+        return count
+
+    @property
+    def count_as_word(self):
+        if self.count > 5:
+            return "Много"
+        else:
+            return "Мало"
+
+    @property
+    def bg_class(self):
+        if self.count <= 3:
+            return "low-stock"
+        return ""
+
+    @property
+    def has_prev_month_orders(self):
+        prev_month = (date.today().replace(day=1) - timedelta(days=1)).strftime('%Y-%m')
+        return OrderProduct.objects.filter(product=self, order__order_date__startswith=prev_month).exists()
+
+    @property
+    def discounted_price(self):
+        return round(self.price * 0.75)
+
+
+
 
 class Role(models.Model):
     role = models.TextField(blank=True, null=True)
