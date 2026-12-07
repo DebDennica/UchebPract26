@@ -61,29 +61,37 @@ class Material(models.Model):
             return main
 
 class OrderProduct(models.Model):
-    order = models.ForeignKey('Orders', models.DO_NOTHING, blank=True, null=True)
-    product = models.ForeignKey('Product', models.DO_NOTHING, blank=True, null=True)
-    variant = models.ForeignKey('Variant', models.DO_NOTHING, blank=True, null=True)
-    quantity = models.IntegerField(blank=True, null=True)
-    price_per_unit = models.IntegerField(blank=True, null=True)
+    order = models.ForeignKey('Orders', models.DO_NOTHING, blank=True, null=True, verbose_name="Заказ")
+    product = models.ForeignKey('Product', models.DO_NOTHING, blank=True, null=True, verbose_name="Товар")
+    variant = models.ForeignKey('Variant', models.DO_NOTHING, blank=True, null=True, verbose_name="Тип товара")
+    quantity = models.IntegerField(blank=True, null=True, verbose_name="Кол-во" )
+    price_per_unit = models.IntegerField(blank=True, null=True, verbose_name="Цена за единицу")
 
     class Meta:
         managed = False
         db_table = 'order_product'
+        verbose_name = "Позиция заказа"
+        verbose_name_plural = "Позиции заказа"
 
     def __str__(self):
         return f"{self.product} - {self.price_per_unit} руб."
 
 class Orders(models.Model):
-    order_date = models.DateField(blank=True, null=True)
-    user = models.ForeignKey('User', models.DO_NOTHING, blank=True, null=True)
+    order_date = models.DateField(blank=True, null=True, verbose_name="Дата заказа")
+    user = models.ForeignKey('User', models.DO_NOTHING, blank=True, null=True, verbose_name="Пользователь")
 
     class Meta:
         managed = False
         db_table = 'orders'
+        verbose_name="Заказ"
+        verbose_name_plural="Заказы"
 
-    def __str__(self):
-        return f"заказ {self.user} от {self.order_date}"
+    @property
+    def total_sum(self):
+        total_sum = 0
+        for oi in self.order_set.all():
+            total_sum += oi.quantity * oi.price_per_unit
+        return total_sum
 
 class Product(models.Model):
     article = models.TextField(blank=True, null=True)
