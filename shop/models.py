@@ -88,10 +88,12 @@ class Orders(models.Model):
 
     @property
     def total_sum(self):
-        total_sum = 0
-        for oi in self.order_set.all():
-            total_sum += oi.quantity * oi.price_per_unit
-        return total_sum
+        total = 0
+        for oi in self.orderproduct_set.all():
+            qty = oi.quantity or 0
+            price = oi.price_per_unit or 0
+            total += qty * price
+        return total
 
 class Product(models.Model):
     article = models.TextField(blank=True, null=True)

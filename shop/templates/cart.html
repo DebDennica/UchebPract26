@@ -8,9 +8,9 @@
         <div class="product-info">
             <div class="product-title"><a href="{%url 'product-detail' item.si.product.pk%}"> {{item.si.product.factory}} | {{item.si.product.name}}</a></div>
             <div>Категория: {{item.si.product.category}}</div>
-            <div>Количество: {{item.si.product.quantity}}</div>
+            <div>Количество: {{ item.si.quantity_for_order }}</div>
             <div>Состав: {{item.si.product.material}}</div>
-            <div>Тип товара: {{item.si.product.variant}}</div>
+            <div>Тип товара: {{ item.si.variant }}</div>
         </div>
         <div>
             <div><b>Цена: {{item.sum}}</b></div>

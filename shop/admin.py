@@ -19,7 +19,3 @@ class OrderAdmin(admin.ModelAdmin):
         ("Основнач информация", {"fields":['order_date', 'user']}),
         ("сумма заказа", {"fields": ['total_sum_display']})
     )
-
-    def total_sum_display(self, obj):
-        return obj.total_sum
-    total_sum_display.short_description = "общая сумма"

@@ -1,3 +1,5 @@
+from django.db.models import Q
+from django.db.models.functions import Lower
 from datetime import date
 from django.shortcuts import render, redirect
 from .models import Product,User, Role,Category, StockItem, Orders, OrderProduct
@@ -5,9 +7,13 @@ from .models import Product,User, Role,Category, StockItem, Orders, OrderProduct
 def main_view(request):
     products = Product.objects.all()
 
-    search_query = request.GET.get("search", "")
+    search_query = request.GET.get("search", "").strip().lower()
     if search_query:
-        products = products.filter(name__icontains=search_query) | products.filter(description__icontains=search_query)
+        products = [
+            p for p in products
+            if search_query in (p.name or "").lower()
+            or search_query in (p.description or "").lower()
+        ]
 
     category_id = request.GET.get("category", "")
     if category_id:
@@ -83,8 +89,8 @@ def cart_view(request):
 def confirm_order(request):
     cart = request.session.get('cart', {})
     if request.method == 'POST' and cart:
-        order = Order.objects.create(
-            order_date=date.today().strftime('%Y-%m-%d'),
+        order = Orders.objects.create(
+            order_date=date.today(),
             user_id=request.session.get('user_id')
         )
         for si_id, cart_count in cart.items():
@@ -94,7 +100,13 @@ def confirm_order(request):
                     price = si.product.discounted_price
                 else:
                     price = si.product.price
-                OrderProduct.objects.create(order=order, product=si.product, variant=si.var, count=cart_count, price_per_unit=price)
+                OrderProduct.objects.create(
+                    order=order,
+                    product=si.product,
+                    variant=si.variant,
+                    quantity=cart_count,
+                    price_per_unit=price
+                )
                 si.quantity_for_order -= cart_count
                 si.save()
         request.session['cart'] = {}
